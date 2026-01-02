@@ -1,0 +1,15 @@
+{
+  "embedding_model": "TF-IDF",
+  "embedding_dim": 3162,
+  "num_chunks": 267,
+  "created_date": "2025-12-31T15:46:14.681284",
+  "vectorizer_params": {
+    "max_features": 5000,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "max_df": 0.8
+  }
+}

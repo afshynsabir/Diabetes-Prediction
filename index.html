@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetes Prediction Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .form-section {
+            flex: 1;
+            padding: 30px;
+            background: #f8f9fa;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .chat-section {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .form-group small {
+            color: #6c757d;
+            font-size: 12px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 18px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .user-message {
+            background: #007bff;
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .bot-message {
+            background: white;
+            border: 1px solid #e9ecef;
+            color: #333;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 14px;
+        }
+
+        .chat-input button {
+            padding: 12px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .result-card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .risk-low { border-left: 5px solid #28a745; }
+        .risk-medium { border-left: 5px solid #ffc107; }
+        .risk-high { border-left: 5px solid #dc3545; }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .risk-low .risk-badge { background: #28a745; }
+        .risk-medium .risk-badge { background: #ffc107; color: #333; }
+        .risk-high .risk-badge { background: #dc3545; }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .knowledge-section {
+            margin-top: 15px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+
+        .knowledge-section h4 {
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+
+        .knowledge-section p {
+            color: #333;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .form-section {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🩺 Diabetes Prediction Chatbot</h1>
+            <p>Get personalized diabetes risk assessment and medical guidance</p>
+        </div>
+
+        <div class="main-content">
+            <div class="form-section">
+                <h3>📊 Your Health Information</h3>
+                <form id="healthForm">
+                    <div class="form-group">
+                        <label for="pregnancies">Pregnancies</label>
+                        <input type="number" id="pregnancies" name="Pregnancies" min="0" max="20" value="0">
+                        <small>Number of pregnancies</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="glucose">Glucose (mg/dL)</label>
+                        <input type="number" id="glucose" name="Glucose" min="50" max="300" value="100" required>
+                        <small>Fasting blood glucose level</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bloodPressure">Blood Pressure (mmHg)</label>
+                        <input type="number" id="bloodPressure" name="BloodPressure" min="40" max="200" value="80" required>
+                        <small>Systolic blood pressure</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="skinThickness">Skin Thickness (mm)</label>
+                        <input type="number" id="skinThickness" name="SkinThickness" min="0" max="100" value="20">
+                        <small>Triceps skin fold thickness</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="insulin">Insulin (μU/mL)</label>
+                        <input type="number" id="insulin" name="Insulin" min="0" max="1000" value="80">
+                        <small>2-Hour serum insulin</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bmi">BMI (kg/m²)</label>
+                        <input type="number" id="bmi" name="BMI" min="10" max="60" step="0.1" value="25.0" required>
+                        <small>Body mass index</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="diabetesPedigree">Diabetes Pedigree Function</label>
+                        <input type="number" id="diabetesPedigree" name="DiabetesPedigreeFunction" min="0" max="3" step="0.01" value="0.5">
+                        <small>Genetic risk factor (0-3)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="age">Age (years)</label>
+                        <input type="number" id="age" name="Age" min="1" max="120" value="35" required>
+                        <small>Your age</small>
+                    </div>
+
+                    <button type="submit" class="btn">🔍 Predict Diabetes Risk</button>
+                    <button type="button" class="btn" onclick="clearForm()">🔄 Clear Form</button>
+                </form>
+
+                <div id="resultCard" class="result-card">
+                    <h4>🩺 Prediction Results</h4>
+                    <div id="predictionResult"></div>
+                </div>
+            </div>
+
+            <div class="chat-section">
+                <h3>💬 Chat with Medical Assistant</h3>
+                
+                <div id="chatMessages" class="chat-messages">
+                    <div class="message bot-message">
+                        Hello! I'm your diabetes care assistant. I can help you understand your risk assessment and provide medical guidance. How can I assist you today?
+                    </div>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing your request...</p>
+                </div>
+
+                <div class="chat-input">
+                    <input type="text" id="chatInput" placeholder="Ask about diabetes, prevention, or your results..." />
+                    <button onclick="sendMessage()">➤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dynamic API base URL to handle both HTTP and HTTPS
+        const API_BASE = window.location.protocol === 'https:' 
+            ? 'https://localhost:8080' 
+            : 'http://localhost:8080';
+        let currentPrediction = null;
+
+        // Form submission
+        document.getElementById('healthForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const healthData = {};
+            
+            for (let [key, value] of formData.entries()) {
+                healthData[key] = parseFloat(value);
+            }
+
+            showLoading(true);
+            
+            try {
+                const response = await fetch(`${API_BASE}/predict`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(healthData)
+                });
+
+                const result = await response.json();
+                
+                if (result.success && result.prediction && result.prediction.basic_prediction) {
+                    currentPrediction = result.prediction.basic_prediction;
+                    displayPrediction(currentPrediction);
+                    addBotMessage(`I've analyzed your health data. Your diabetes risk assessment is ready! You can ask me any questions about your results or diabetes in general.`);
+                } else if (result.error) {
+                    addBotMessage(`Sorry, I encountered an error: ${result.error}`);
+                } else {
+                    addBotMessage("Prediction data format is invalid. Please check backend response.");
+                }
+            } catch (error) {
+                addBotMessage(`Connection error: ${error.message}. Please make sure the server is running.`);
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        function displayPrediction(prediction) {
+            // Defensive check for missing prediction data
+            if (!prediction || !prediction.risk_category) {
+                addBotMessage("Prediction data format is invalid. Please check backend response.");
+                return;
+            }
+            
+            const resultCard = document.getElementById('resultCard');
+            const resultDiv = document.getElementById('predictionResult');
+            
+            // Safely extract category with fallback
+            const category = prediction.risk_category || 'Unknown';
+            
+            const riskClass = category.includes('Low')
+                ? 'risk-low'
+                : category.includes('Borderline')
+                ? 'risk-medium'
+                : 'risk-high';
+            
+            resultCard.className = `result-card ${riskClass}`;
+            resultCard.style.display = 'block';
+            
+            resultDiv.innerHTML = `
+                <div class="risk-badge">${prediction.risk_category}</div>
+                <p><strong>Risk Probability:</strong> ${(prediction.probability * 100).toFixed(1)}%</p>
+                <p><strong>Confidence:</strong> ${prediction.confidence}</p>
+                <p><strong>Model:</strong> ${prediction.model_type}</p>
+                <div class="knowledge-section">
+                    <h4>📋 What This Means</h4>
+                    <p>${getRiskExplanation(prediction)}</p>
+                </div>
+            `;
+        }
+
+        function getRiskExplanation(prediction) {
+            if (prediction.risk_category.includes('Low')) {
+                return "Your risk appears to be low based on the provided health metrics. Continue maintaining a healthy lifestyle with regular exercise and balanced diet.";
+            } else if (prediction.risk_category.includes('Borderline')) {
+                return "You're in the pre-diabetic range. Consider consulting with a healthcare provider for proper evaluation and lifestyle modifications.";
+            } else {
+                return "Your risk appears to be elevated. It's important to consult with a healthcare provider promptly for proper diagnosis and management.";
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addUserMessage(message);
+            input.value = '';
+            showLoading(true);
+            
+            try {
+                const requestData = {
+                    query: message
+                };
+                
+                // Include prediction data if available
+                if (currentPrediction) {
+                    requestData.prediction = currentPrediction;
+                }
+                
+                const response = await fetch(`${API_BASE}/chatbot`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    let botResponse = '';
+                    
+                    // Use enhanced Gemini response if available
+                    if (result.enhanced_response && result.enhanced_response.response) {
+                        const enhanced = result.enhanced_response.response;
+                        
+                        botResponse += enhanced.main_response + '\n\n';
+                        
+                        // Add risk summary if available
+                        if (enhanced.risk_summary) {
+                            botResponse += `📊 **Risk Summary:** ${enhanced.risk_summary}\n\n`;
+                        }
+                        
+                        // Add recommendations if available
+                        if (enhanced.recommendations && enhanced.recommendations.length > 0) {
+                            botResponse += `💡 **Recommendations:**\n`;
+                            enhanced.recommendations.forEach((rec, index) => {
+                                botResponse += `${index + 1}. ${rec}\n`;
+                            });
+                            botResponse += '\n';
+                        }
+                        
+                        // Add follow-up questions if available
+                        if (enhanced.follow_up_questions && enhanced.follow_up_questions.length > 0) {
+                            botResponse += `❓ **You might also ask:**\n`;
+                            enhanced.follow_up_questions.forEach((question, index) => {
+                                botResponse += `• ${question}\n`;
+                            });
+                        }
+                        
+                        // Add disclaimer
+                        if (enhanced.disclaimer) {
+                            botResponse += `\n\n⚠️ ${enhanced.disclaimer}`;
+                        }
+                        
+                        // Only show error for real Gemini failures
+                        if (result.enhanced_response.gemini_status === "error") {
+                            botResponse += '\n\n⚠️ Gemini API error. Please try again later.';
+                        }
+                    } else {
+                        // Fallback to original response format
+                        if (result.prediction) {
+                            botResponse += `Based on your health data, here's your assessment:\n`;
+                            botResponse += `Risk Category: ${result.prediction.risk_category}\n`;
+                            botResponse += `Risk Probability: ${(result.prediction.probability * 100).toFixed(1)}%\n\n`;
+                        }
+                        
+                        if (result.knowledge && result.knowledge.length > 0) {
+                            botResponse += `Here's what I found from medical literature:\n`;
+                            result.knowledge.forEach((chunk, index) => {
+                                botResponse += `\n${index + 1}. ${chunk.text.substring(0, 200)}...\n`;
+                            });
+                        }
+                        
+                        if (!botResponse) {
+                            botResponse = "I can help you understand diabetes risk factors, prevention strategies, and explain your prediction results. Feel free to ask specific questions!";
+                        }
+                    }
+                    
+                    addBotMessage(botResponse);
+                } else {
+                    addBotMessage(`Sorry, I encountered an error: ${result.error}`);
+                }
+            } catch (error) {
+                addBotMessage(`Connection error: ${error.message}. Please make sure the server is running.`);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function addUserMessage(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user-message';
+            messageDiv.textContent = message;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addBotMessage(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot-message';
+            messageDiv.textContent = message;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+
+        function clearForm() {
+            document.getElementById('healthForm').reset();
+            document.getElementById('resultCard').style.display = 'none';
+            currentPrediction = null;
+        }
+
+        // Enter key to send message
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
